@@ -334,9 +334,9 @@ stateDiagram-v2
 
 | Method | Status | Reason |
 |--------|--------|--------|
-| IAM methods | - Unimplemented | Uses centralized IAM Emulator instead of per-resource policies |
+| IAM methods | ~ Partial | `SetIamPolicy`/`GetIamPolicy` keep an in-memory policy per resource that does not affect authorization; `TestIamPermissions` and all enforcement use the centralized IAM Emulator |
 
-**Coverage:** 12 of 12 core methods (100%) - all Secret Manager operations implemented. IAM methods (SetIamPolicy, GetIamPolicy, TestIamPermissions) are not implemented; authorization is handled via the external IAM Emulator control plane.
+**Coverage:** 12 of 12 core methods (100%) - all Secret Manager operations implemented. The IAM methods are implemented as an in-memory policy store (SetIamPolicy, GetIamPolicy) and a check against the IAM Emulator (TestIamPermissions). Stored policies do not affect authorization; authorization is handled via the external IAM Emulator control plane.
 
 ## Resource Naming
 
@@ -560,7 +560,7 @@ graph TB
 - + Zero overhead when disabled (default)
 - + Deterministic policy evaluation (no propagation delays)
 - - Requires IAM Emulator for enforcement features
-- - Per-resource IAM methods (SetIamPolicy, etc.) not implemented
+- - Policies set with SetIamPolicy are stored but not enforced; enforcement uses the IAM Emulator
 
 ## Performance Characteristics
 

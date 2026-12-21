@@ -783,17 +783,18 @@ print(version.state)  # DESTROYED
 
 ---
 
-## Unimplemented Methods
+## IAM Methods
 
 ---
 
-### IAM Methods
-
 SetIamPolicy, GetIamPolicy, TestIamPermissions.
 
-**Status:** Not implemented
+**Status:** Partially implemented
 
-**Rationale:** This emulator uses the IAM Emulator as a centralized control plane for authorization instead of per-resource IAM policies. See README for IAM integration details.
+- `SetIamPolicy` and `GetIamPolicy` keep a policy per resource in memory, so SDK code that sets and reads policies runs unchanged. The stored policy **does not affect authorization**.
+- `TestIamPermissions` asks the IAM Emulator when enforcement is on, and grants every requested permission when it is off.
+
+**Rationale:** This emulator uses the IAM Emulator as a centralized control plane for authorization instead of per-resource IAM policies. Load policies into the IAM Emulator to control access. See README for IAM integration details.
 
 **Use Case:** Access control testing
 
@@ -810,7 +811,7 @@ The emulator uses standard gRPC status codes:
 | `AlreadyExists` | Duplicate resource | Creating secret with existing ID |
 | `PermissionDenied` | IAM check failed — principal lacks required permission | `IAM_MODE=permissive` or `IAM_MODE=strict` and permission denied; format: `Permission denied: principal '<principal>' lacks '<permission>' on resource '<resource>'`; when no principal header: principal is `"(no principal)"` |
 | `FailedPrecondition` | Invalid state | Accessing disabled/destroyed version |
-| `Unimplemented` | Feature not supported | IAM methods only |
+| `Unimplemented` | Feature not supported | Not returned by this emulator (the IAM methods are implemented since v1.7.0) |
 
 ## Resource Naming Convention
 
@@ -1113,7 +1114,7 @@ replication := &secretmanagerpb.Replication{
 | Replication | Multi-region | None (single in-memory store) |
 | Persistence | Durable storage | None (data lost on restart) |
 | Version lifecycle | Enable/Disable/Destroy | Full support (ENABLED/DISABLED/DESTROYED) |
-| IAM methods | Full support | Not implemented |
+| IAM methods | Full support | Set/Get keep an in-memory policy that does not affect authorization; TestIamPermissions uses the IAM Emulator |
 | Audit logging | Cloud Logging | None |
 | Quotas | API rate limits | None (unlimited) |
 | Billing | Per-operation costs | None (free) |
@@ -1329,7 +1330,7 @@ curl "http://localhost:8080/v1/projects/my-project/secrets/api-key/versions/1:ac
 
 Want to contribute? See [MAINTAINERS.md](../MAINTAINERS.md) for contact info.
 
-The emulator implements all 12 core Secret Manager methods. Only per-resource IAM methods (SetIamPolicy, GetIamPolicy, TestIamPermissions) remain unimplemented by design.
+The emulator implements all 12 core Secret Manager methods. The per-resource IAM methods (SetIamPolicy, GetIamPolicy, TestIamPermissions) are implemented as an in-memory store plus a check against the IAM Emulator; stored policies do not affect authorization.
 
 ## References
 

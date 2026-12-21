@@ -64,7 +64,9 @@
 // Versions: AddSecretVersion, GetSecretVersion, AccessSecretVersion, ListSecretVersions,
 // EnableSecretVersion, DisableSecretVersion, DestroySecretVersion
 //
-// Not implemented: IAM methods (SetIamPolicy, GetIamPolicy, TestIamPermissions)
+// IAM methods: SetIamPolicy and GetIamPolicy keep an in-memory policy per resource that does
+// not affect authorization; TestIamPermissions checks the IAM Emulator (all permissions are
+// granted when enforcement is off).
 //
 // # Architecture
 //

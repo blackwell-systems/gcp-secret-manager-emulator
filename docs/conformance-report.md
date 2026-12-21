@@ -5,6 +5,8 @@
 **Reference API:** `google.cloud.secretmanager.v1` (SecretManagerService)
 **Auditor:** automated analysis against proto types and `go doc` output
 
+> **Update:** this report is a snapshot from 2026-04-03. `GetIamPolicy`, `SetIamPolicy` and `TestIamPermissions` were added in v1.7.0 (see the changelog). `SetIamPolicy` and `GetIamPolicy` keep an in-memory policy per resource that does not affect authorization; `TestIamPermissions` uses the IAM Emulator. Statements below that say these methods are not implemented describe the emulator before that release.
+
 ---
 
 ## 1. Executive Summary

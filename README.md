@@ -625,10 +625,11 @@ go test -race ./...
 **Implemented (12 of 12 core methods):**
 All Secret Manager operations are implemented.
 
-**Not Implemented:**
-- IAM methods (`SetIamPolicy`, `GetIamPolicy`, `TestIamPermissions`) -- these manage per-resource policies
+**IAM methods (`SetIamPolicy`, `GetIamPolicy`, `TestIamPermissions`):**
+- `SetIamPolicy` and `GetIamPolicy` keep a policy per resource in memory (not persisted), so SDK code that sets and reads policies runs unchanged. **These policies do not affect authorization.**
+- `TestIamPermissions` asks the [IAM Emulator](https://github.com/blackwell-systems/gcp-iam-emulator) when enforcement is on, and grants every requested permission when it is off.
 
-**Rationale:** This emulator uses the [IAM Emulator](https://github.com/blackwell-systems/gcp-iam-emulator) as a centralized control plane instead of per-resource policy storage. Authorization is enforced pre-flight via the IAM emulator's policy engine.
+**To control who can do what, load policies into the IAM Emulator.** This emulator uses it as a centralized control plane instead of per-resource policy storage, and authorization is enforced pre-flight by its policy engine.
 
 ## Differences from Real GCP
 
